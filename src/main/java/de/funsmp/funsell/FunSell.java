@@ -45,6 +45,7 @@ public final class FunSell extends JavaPlugin implements Listener {
             if (args.length != 0) return false;
             if (!player.hasPermission("funsell.use")) { send(player, "no-permission"); return true; }
             if (economy == null) { send(player, "no-economy"); return true; }
+            if (player.getGameMode() == org.bukkit.GameMode.CREATIVE || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) { send(player, "no-economy"); return true; }
             open(player); return true;
         });
     }
@@ -105,12 +106,17 @@ public final class FunSell extends JavaPlugin implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         SellHolder holder = sessions.get(player.getUniqueId());
         if (holder == null || event.getView().getTopInventory() != holder.inventory) return;
+        if (player.getGameMode() == org.bukkit.GameMode.CREATIVE || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) { event.setCancelled(true); return; }
         int raw = event.getRawSlot();
         if (raw < holder.inventory.getSize()) {
             event.setCancelled(true);
             if (raw == getConfig().getInt("gui.confirm-slot", 48)) confirm(player, holder);
             else if (raw == getConfig().getInt("gui.cancel-slot", 50)) player.closeInventory();
-            else if (sellSlots.contains(raw) && event.getClick() != ClickType.NUMBER_KEY && event.getClick() != ClickType.SWAP_OFFHAND) {
+            else if (sellSlots.contains(raw) && !event.isShiftClick()
+                && event.getClick() != ClickType.NUMBER_KEY && event.getClick() != ClickType.SWAP_OFFHAND
+                && event.getClick() != ClickType.DOUBLE_CLICK && event.getClick() != ClickType.MIDDLE
+                && event.getAction() != InventoryAction.COLLECT_TO_CURSOR
+                && event.getAction() != InventoryAction.CLONE_STACK) {
                 event.setCancelled(false);
                 Bukkit.getScheduler().runTask(this, () -> updateTotal(holder));
             }
@@ -124,6 +130,7 @@ public final class FunSell extends JavaPlugin implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         SellHolder holder = sessions.get(player.getUniqueId());
         if (holder == null || event.getView().getTopInventory() != holder.inventory) return;
+        if (player.getGameMode() == org.bukkit.GameMode.CREATIVE || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) { event.setCancelled(true); return; }
         for (int raw : event.getRawSlots()) if (raw < holder.inventory.getSize() && !sellSlots.contains(raw)) { event.setCancelled(true); return; }
         Bukkit.getScheduler().runTask(this, () -> updateTotal(holder));
     }
@@ -166,7 +173,7 @@ public final class FunSell extends JavaPlugin implements Listener {
         if (getConfig().getBoolean("security.reject-damaged", true) && meta instanceof org.bukkit.inventory.meta.Damageable d && d.hasDamage()) return null;
         if (getConfig().getBoolean("security.reject-container-items", true) && meta instanceof org.bukkit.inventory.meta.BlockStateMeta b && b.getBlockState() instanceof org.bukkit.block.Container c && !c.getInventory().isEmpty()) return null;
         if (getConfig().getBoolean("security.reject-special-meta", true) && meta != null &&
-            (meta.hasLore() || meta.hasCustomModelData() || !meta.getPersistentDataContainer().isEmpty() ||
+            (meta.hasLore() || meta.hasCustomModelData() || meta.hasAttributeModifiers() || meta.isUnbreakable() || !meta.getPersistentDataContainer().isEmpty() ||
              meta instanceof org.bukkit.inventory.meta.BookMeta || meta instanceof org.bukkit.inventory.meta.PotionMeta ||
              meta instanceof org.bukkit.inventory.meta.SkullMeta || meta instanceof org.bukkit.inventory.meta.FireworkMeta)) return null;
         return prices.get(item.getType().name());
