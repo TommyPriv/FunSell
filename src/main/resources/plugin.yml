@@ -10,3 +10,5 @@ commands:
 permissions:
   funsell.use:
     default: true
+  funsell.admin:
+    default: op
