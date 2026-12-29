@@ -141,7 +141,7 @@ public final class FunSell extends JavaPlugin implements Listener {
         if (holder == null || event.getInventory() != holder.inventory || holder.processing) return;
         sessions.remove(player.getUniqueId());
         returnItems(player, holder);
-        send(player, "cancelled");
+        if (!holder.completed) send(player, "cancelled");
     }
 
     private void confirm(Player player, SellHolder holder) {
@@ -159,8 +159,12 @@ public final class FunSell extends JavaPlugin implements Listener {
         // Vault exposes double amounts. Convert once, and only mutate the GUI after a successful response.
         var response = economy.depositPlayer(player, total.setScale(2, RoundingMode.HALF_UP).doubleValue());
         if (!response.transactionSuccess()) { holder.processing = false; send(player, "no-economy"); return; }
-        for (int slot : sellSlots) holder.inventory.setItem(slot, null);
-        sessions.remove(player.getUniqueId());
+        for (int slot : sellSlots) {
+            ItemStack stack = holder.inventory.getItem(slot);
+            if (stack != null && price(stack) != null) holder.inventory.setItem(slot, null);
+        }
+        holder.completed = true;
+        holder.processing = false;
         player.closeInventory();
         send(player, "sold", Map.of("amount", String.valueOf(count), "money", total.setScale(2, RoundingMode.HALF_UP).toPlainString()));
     }
@@ -203,8 +207,8 @@ public final class FunSell extends JavaPlugin implements Listener {
 
     private void send(Player player, String key) { send(player, key, Map.of()); }
     private void send(Player player, String key, Map<String,String> replacements) {
-        String prefix = getConfig().getString("messages.prefix", "<white>Fun</white><aqua>Sell</aqua> <dark_gray>»</dark_gray> ");
         var messages = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(getDataFolder().toPath().resolve("messages.yml").toFile());
+        String prefix = messages.getString("prefix", "<white>Fun</white><aqua>Sell</aqua> <dark_gray>»</dark_gray> ");
         String msg = messages.getString(key, key);
         for (var entry : replacements.entrySet()) msg = msg.replace("<" + entry.getKey() + ">", entry.getValue());
         player.sendMessage(MM.deserialize(prefix + msg));
