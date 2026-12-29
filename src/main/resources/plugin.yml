@@ -1,0 +1,12 @@
+name: FunSell
+version: 1.0.0
+main: de.funsmp.funsell.FunSell
+api-version: '26.4'
+softdepend: [Vault]
+commands:
+  sell:
+    description: Opens the FunSell inventory
+    usage: /sell
+permissions:
+  funsell.use:
+    default: true
