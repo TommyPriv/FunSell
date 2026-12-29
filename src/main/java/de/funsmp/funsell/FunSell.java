@@ -66,7 +66,7 @@ public final class FunSell extends JavaPlugin implements Listener {
         if (section == null) { getLogger().severe("prices.yml has no 'prices' section."); return; }
         int valid = 0;
         for (String key : section.getKeys(false)) {
-            double value = section.getDouble(key + ".price", -1);
+            if (!section.getBoolean(key + ".enabled", true)) continue;\n            double value = section.getDouble(key + ".price", -1);
             if (Material.matchMaterial(key) == null || !Double.isFinite(value) || value < 0) {
                 getLogger().warning("Invalid price entry: " + key); continue;
             }
