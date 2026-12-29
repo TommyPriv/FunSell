@@ -14,9 +14,9 @@ public final class PriceListGenerator {
         Set<String> excluded = Set.of("AIR","CAVE_AIR","VOID_AIR","WATER","LAVA","BARRIER","BEDROCK",
             "COMMAND_BLOCK","CHAIN_COMMAND_BLOCK","REPEATING_COMMAND_BLOCK","STRUCTURE_BLOCK","STRUCTURE_VOID",
             "JIGSAW","LIGHT","END_PORTAL","NETHER_PORTAL","END_GATEWAY","FIRE","SOUL_FIRE",
-            "MOVING_PISTON","PISTON_HEAD","FROSTED_ICE","BUBBLE_COLUMN");
+            "MOVING_PISTON","PISTON_HEAD","FROSTED_ICE","BUBBLE_COLUMN","POWDER_SNOW",\n            "WHEAT","CARROTS","POTATOES","BEETROOTS","ATTACHED_MELON_STEM","ATTACHED_PUMPKIN_STEM",\n            "MELON_STEM","PUMPKIN_STEM","SWEET_BERRY_BUSH","COCOA","KELP_PLANT","CAVE_VINES",\n            "CAVE_VINES_PLANT","TWISTING_VINES_PLANT","WEEPING_VINES_PLANT","END_PORTAL_FRAME",\n            "SPAWNER","TRIAL_SPAWNER","VAULT","REINFORCED_DEEPSLATE","CANDLE_CAKE");
         for (Material m : Material.values()) {
-            if (!m.isItem() || m.isAir() || excluded.contains(m.name())) continue;
+            if (!isRegularItem(m.name(), excluded)) continue;
             long h = Integer.toUnsignedLong(m.name().hashCode());
             double base = base(m.name());
             // Stable per-item variation (1-37 cents) avoids shared category prices.
@@ -28,7 +28,7 @@ public final class PriceListGenerator {
         Files.createDirectories(output.getParent()); Files.writeString(output, yml);
         System.out.println("FunSell price generator: " + prices.size() + " individual item prices generated.");
     }
-    private static double base(String n) {
+    private static boolean isRegularItem(String name, Set<String> excluded) {\n        if (excluded.contains(name) || name.startsWith("POTTED_")) return false;\n        return !(name.endsWith("_WALL_TORCH") || name.endsWith("_WALL_SIGN") ||\n            name.endsWith("_WALL_HANGING_SIGN") || name.endsWith("_WALL_BANNER") ||\n            name.endsWith("_WALL_HEAD") || name.endsWith("_WALL_SKULL") ||\n            name.endsWith("_WALL_CORAL_FAN") || name.endsWith("_CANDLE_CAKE"));\n    }\n    private static double base(String n) {
         if (n.contains("NETHERITE")) return 250;
         if (n.equals("DIAMOND") || n.contains("DIAMOND_")) return n.equals("DIAMOND") ? 85 : 12;
         if (n.equals("EMERALD")) return 55;
