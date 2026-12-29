@@ -22,7 +22,12 @@ public final class PriceListGenerator {
             "ATTACHED_MELON_STEM", "ATTACHED_PUMPKIN_STEM", "MELON_STEM", "PUMPKIN_STEM",
             "SWEET_BERRY_BUSH", "COCOA", "KELP_PLANT", "CAVE_VINES", "CAVE_VINES_PLANT",
             "TWISTING_VINES_PLANT", "WEEPING_VINES_PLANT", "END_PORTAL_FRAME", "SPAWNER",
-            "TRIAL_SPAWNER", "VAULT", "REINFORCED_DEEPSLATE", "CANDLE_CAKE",\n            "BUDDING_AMETHYST", "CHORUS_PLANT", "DIRT_PATH", "FARMLAND", "FROGSPAWN",\n            "INFESTED_CHISELED_STONE_BRICKS", "INFESTED_COBBLESTONE", "INFESTED_CRACKED_STONE_BRICKS",\n            "INFESTED_DEEPSLATE", "INFESTED_MOSSY_STONE_BRICKS", "INFESTED_STONE", "INFESTED_STONE_BRICKS",\n            "PITCHER_CROP", "BIG_DRIPLEAF_STEM", "MUSHROOM_STEM", "TORCHFLOWER_CROP",\n            "SUSPICIOUS_GRAVEL", "SUSPICIOUS_SAND", "REDSTONE_WIRE", "TRIPWIRE", "WALL_TORCH"
+            "TRIAL_SPAWNER", "VAULT", "REINFORCED_DEEPSLATE", "CANDLE_CAKE",
+            "BUDDING_AMETHYST", "CHORUS_PLANT", "DIRT_PATH", "FARMLAND", "FROGSPAWN",
+            "INFESTED_CHISELED_STONE_BRICKS", "INFESTED_COBBLESTONE", "INFESTED_CRACKED_STONE_BRICKS",
+            "INFESTED_DEEPSLATE", "INFESTED_MOSSY_STONE_BRICKS", "INFESTED_STONE", "INFESTED_STONE_BRICKS",
+            "PITCHER_CROP", "BIG_DRIPLEAF_STEM", "MUSHROOM_STEM", "TORCHFLOWER_CROP",
+            "SUSPICIOUS_GRAVEL", "SUSPICIOUS_SAND", "REDSTONE_WIRE", "TRIPWIRE", "WALL_TORCH"
         );
 
         for (Material material : Material.values()) {
@@ -30,7 +35,6 @@ public final class PriceListGenerator {
             if (!isRegularItem(name, excluded)) continue;
             long hash = Integer.toUnsignedLong(name.hashCode());
             double base = base(name);
-            // Stable one-time cent variation gives every material an individual explicit value.
             double price = Math.max(0.01, base + ((hash % 37) + 1) / 100.0);
             if (!Double.isFinite(price) || price < 0 || prices.putIfAbsent(name, String.format(Locale.ROOT, "%.2f", price)) != null) {
                 throw new IllegalStateException("Invalid or duplicate generated price: " + name);
@@ -50,7 +54,8 @@ public final class PriceListGenerator {
         return !(name.endsWith("_WALL_TORCH") || name.endsWith("_WALL_SIGN")
             || name.endsWith("_WALL_HANGING_SIGN") || name.endsWith("_WALL_BANNER")
             || name.endsWith("_WALL_HEAD") || name.endsWith("_WALL_SKULL")
-            || name.endsWith("_WALL_CORAL_FAN") || name.endsWith("_WALL_FAN") || name.endsWith("_CANDLE_CAKE"));
+            || name.endsWith("_WALL_CORAL_FAN") || name.endsWith("_WALL_FAN")
+            || name.endsWith("_CANDLE_CAKE"));
     }
 
     private static double base(String name) {
