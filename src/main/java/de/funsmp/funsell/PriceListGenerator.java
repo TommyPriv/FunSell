@@ -22,7 +22,7 @@ public final class PriceListGenerator {
             "ATTACHED_MELON_STEM", "ATTACHED_PUMPKIN_STEM", "MELON_STEM", "PUMPKIN_STEM",
             "SWEET_BERRY_BUSH", "COCOA", "KELP_PLANT", "CAVE_VINES", "CAVE_VINES_PLANT",
             "TWISTING_VINES_PLANT", "WEEPING_VINES_PLANT", "END_PORTAL_FRAME", "SPAWNER",
-            "TRIAL_SPAWNER", "VAULT", "REINFORCED_DEEPSLATE", "CANDLE_CAKE"
+            "TRIAL_SPAWNER", "VAULT", "REINFORCED_DEEPSLATE", "CANDLE_CAKE",\n            "BUDDING_AMETHYST", "CHORUS_PLANT", "DIRT_PATH", "FARMLAND", "FROGSPAWN",\n            "INFESTED_CHISELED_STONE_BRICKS", "INFESTED_COBBLESTONE", "INFESTED_CRACKED_STONE_BRICKS",\n            "INFESTED_DEEPSLATE", "INFESTED_MOSSY_STONE_BRICKS", "INFESTED_STONE", "INFESTED_STONE_BRICKS",\n            "PITCHER_CROP", "BIG_DRIPLEAF_STEM", "MUSHROOM_STEM", "TORCHFLOWER_CROP",\n            "SUSPICIOUS_GRAVEL", "SUSPICIOUS_SAND", "REDSTONE_WIRE", "TRIPWIRE", "WALL_TORCH"
         );
 
         for (Material material : Material.values()) {
@@ -46,11 +46,11 @@ public final class PriceListGenerator {
     }
 
     private static boolean isRegularItem(String name, Set<String> excluded) {
-        if (excluded.contains(name) || name.startsWith("POTTED_")) return false;
+        if (name.startsWith("LEGACY_") || excluded.contains(name) || name.startsWith("POTTED_")) return false;
         return !(name.endsWith("_WALL_TORCH") || name.endsWith("_WALL_SIGN")
             || name.endsWith("_WALL_HANGING_SIGN") || name.endsWith("_WALL_BANNER")
             || name.endsWith("_WALL_HEAD") || name.endsWith("_WALL_SKULL")
-            || name.endsWith("_WALL_CORAL_FAN") || name.endsWith("_CANDLE_CAKE"));
+            || name.endsWith("_WALL_CORAL_FAN") || name.endsWith("_WALL_FAN") || name.endsWith("_CANDLE_CAKE"));
     }
 
     private static double base(String name) {
