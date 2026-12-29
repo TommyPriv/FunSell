@@ -203,7 +203,7 @@ public final class FunSell extends JavaPlugin implements Listener {
     }
 
     private static final class SellHolder implements InventoryHolder {
-        private final UUID owner; private Inventory inventory; private boolean processing;
+        private final UUID owner; private Inventory inventory; private boolean processing; private boolean completed;
         private SellHolder(UUID owner) { this.owner = owner; }
         @Override public Inventory getInventory() { return inventory; }
     }
